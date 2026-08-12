@@ -1,0 +1,230 @@
+# LizardVision🦎
+
+
+> **LizardVision: A Unified Vision Framework for Sand Lizard Detection, Pose Estimation, and Social Behavior Recognition in Natural Environments**
+
+## Abstract📘
+
+Monitoring reptile behavior in natural environments is essential for ecological research and biodiversity conservation, yet remains challenging due to strong camouflage, complex backgrounds, large body deformations, and subtle social interactions. Existing computer vision methods are primarily developed for humans or mammals and often address object detection, pose estimation, and behavior recognition as independent tasks, limiting their applicability to reptiles under field conditions. To address these challenges, we first construct a comprehensive Sand Lizard Dataset with unified annotations for object detection, pose estimation, and five categories of social behaviors. Based on this dataset, we propose LizardVision, an integrated vision framework consisting of three task-specific algorithms: LizardDetect, LizardPose, and LizardBehavior. Specifically, LizardDetect enhances the YOLOv11 backbone by incorporating BiFormer modules into the P3 and P4 feature extraction stages to improve multi-scale feature representation for detecting small and camouflaged sand lizards. LizardPose improves HRNet by introducing deformable convolution (DCNv2) into the high-level stage, enabling adaptive receptive field modeling for accurate keypoint localization under large geometric deformations. LizardBehavior further replaces the conventional UniFormer classification head with a lightweight Temporal Attention Head to adaptively aggregate discriminative temporal information for fine-grained social behavior recognition. Extensive experiments demonstrate the effectiveness of the proposed framework. Compared with the corresponding baseline models, LizardDetect improves mAP@50 by 11.1 percentage points to 80.9, LizardPose increases PCK@0.05 by 2.1 percentage points to 72.7, and LizardBehavior improves Top-1 accuracy by 14.1 percentage points to 75.3. Furthermore, evaluation on the Reptilia subset of the iNaturalist 2017 dataset, covering 289 reptile categories, demonstrates that LizardDetect maintains its performance advantage over YOLOv11-X across diverse reptile species, improving mAP@50 from 45.9\% to 52.2\%. These results demonstrate the effectiveness and broader applicability of the proposed detection architecture for wildlife monitoring beyond the original sand lizard domain. The proposed dataset and framework provide an effective benchmark and practical solution for automated reptile behavior analysis in natural environments. The code is available at:https://github.com/zhengpangzi/SandLizardAI.</br>
+
+<p align="center"><img src="assets/lizardvision_system.png" width="700"/></p>
+
+### Highlights💡
+- We construct a comprehensive Sand Lizard Dataset containing 6,191 annotated images with 11,964 bounding boxes and 131,604 keypoints for object detection and pose estimation, together with 1,143 video clips covering five categories of social behaviors. The dataset provides a benchmark for vision-based reptile behavior analysis in natural environments.
+
+- We propose LizardVision, a unified framework for automated sand lizard analysis consisting of three complementary algorithms: LizardDetect, LizardPose, and LizardBehavior. Specifically, LizardDetect incorporates BiFormer modules into the YOLOv11 backbone to enhance multi-scale feature representation for camouflaged sand lizard detection, achieving an mAP@50 of 80.9 and improving the baseline performance by 11.1 percentage points. Meanwhile, LizardPose integrates deformable convolution (DCNv2) into HRNet to enable adaptive geometric modeling, achieving a PCK@0.05 of 72.7 with an improvement of 2.1 percentage points over the original HRNet.
+
+- We develop LizardBehavior by introducing a lightweight Temporal Attention Head into UniFormer for adaptive temporal feature aggregation. The proposed method achieves a Top-1 accuracy of 75.3, improving the baseline UniFormer by 14.1 percentage points and demonstrating its effectiveness in recognizing fine-grained sand lizard social behaviors under complex natural conditions.
+
+- We further evaluate the generalizability of LizardDetect on the Reptilia subset of the iNaturalist 2017 dataset, covering 289 reptile categories. LizardDetect consistently outperforms the YOLOv11-X baseline across mAP@50, mAP@50:95, F1-score, precision, and recall, achieving improvements of 6.3, 5.5, 5.8, 7.2, and 4.5 percentage points, respectively. These results demonstrate the applicability of the proposed detection architecture to diverse reptile species and complex wildlife scenarios beyond the original sand lizard domain.
+- 
+<p align="center"><img src="assets/intro.jpg" width="700"/></p>
+
+## Main Results📈
+### Results on MPII val
+| Arch               | Head | Shoulder | Elbow | Wrist |  Hip | Knee | Ankle | Mean | Mean@0.1 |
+|--------------------|------|----------|-------|-------|------|------|-------|------|----------|
+| pose_resnet_50     | 96.4 |     95.3 |  89.0 |  83.2 | 88.4 | 84.0 |  79.6 | 88.5 |     34.0 |
+| pose_resnet_101    | 96.9 |     95.9 |  89.5 |  84.4 | 88.4 | 84.5 |  80.7 | 89.1 |     34.0 |
+| pose_resnet_152    | 97.0 |     95.9 |  90.0 |  85.0 | 89.2 | 85.3 |  81.3 | 89.6 |     35.0 |
+| **pose_hrnet_w32** | 97.1 |     95.9 |  90.3 |  86.4 | 89.1 | 87.1 |  83.3 | 90.3 |     37.7 |
+
+
+
+### Results on COCO val2017 with detector having human AP of 56.4 on COCO val2017 dataset
+| Arch               | Input size | #Params | GFLOPs |    AP | Ap .5 | AP .75 | AP (M) | AP (L) |    AR | AR .5 | AR .75 | AR (M) | AR (L) |
+|--------------------|------------|---------|--------|-------|-------|--------|--------|--------|-------|-------|--------|--------|--------|
+| pose_resnet_50     |    256x192 | 34.0M   |    8.9 | 0.704 | 0.886 |  0.783 |  0.671 |  0.772 | 0.763 | 0.929 |  0.834 |  0.721 |  0.824 |
+| pose_resnet_50     |    384x288 | 34.0M   |   20.0 | 0.722 | 0.893 |  0.789 |  0.681 |  0.797 | 0.776 | 0.932 |  0.838 |  0.728 |  0.846 |
+| pose_resnet_101    |    256x192 | 53.0M   |   12.4 | 0.714 | 0.893 |  0.793 |  0.681 |  0.781 | 0.771 | 0.934 |  0.840 |  0.730 |  0.832 |
+| pose_resnet_101    |    384x288 | 53.0M   |   27.9 | 0.736 | 0.896 |  0.803 |  0.699 |  0.811 | 0.791 | 0.936 |  0.851 |  0.745 |  0.858 |
+| pose_resnet_152    |    256x192 | 68.6M   |   15.7 | 0.720 | 0.893 |  0.798 |  0.687 |  0.789 | 0.778 | 0.934 |  0.846 |  0.736 |  0.839 |
+| pose_resnet_152    |    384x288 | 68.6M   |   35.3 | 0.743 | 0.896 |  0.811 |  0.705 |  0.816 | 0.797 | 0.937 |  0.858 |  0.751 |  0.863 |
+| **pose_hrnet_w32** |    256x192 | 28.5M   |    7.1 | 0.744 | 0.905 |  0.819 |  0.708 |  0.810 | 0.798 | 0.942 |  0.865 |  0.757 |  0.858 |
+| **pose_hrnet_w32** |    384x288 | 28.5M   |   16.0 | 0.758 | 0.906 |  0.825 |  0.720 |  0.827 | 0.809 | 0.943 |  0.869 |  0.767 |  0.871 |
+| **pose_hrnet_w48** |    256x192 | 63.6M   |   14.6 | 0.751 | 0.906 |  0.822 |  0.715 |  0.818 | 0.804 | 0.943 |  0.867 |  0.762 |  0.864 |
+| **pose_hrnet_w48** |    384x288 | 63.6M   |   32.9 | 0.763 | 0.908 |  0.829 |  0.723 |  0.834 | 0.812 | 0.942 |  0.871 |  0.767 |  0.876 |
+
+
+
+
+### Results on COCO test-dev2017 with detector having human AP of 60.9 on COCO test-dev2017 dataset
+| Arch               | Input size | #Params | GFLOPs |    AP | Ap .5 | AP .75 | AP (M) | AP (L) |    AR | AR .5 | AR .75 | AR (M) | AR (L) |
+|--------------------|------------|---------|--------|-------|-------|--------|--------|--------|-------|-------|--------|--------|--------|
+| pose_resnet_152    |    384x288 | 68.6M   |   35.3 | 0.737 | 0.919 |  0.828 |  0.713 |  0.800 | 0.790 | 0.952 |  0.856 |  0.748 |  0.849 |
+| **pose_hrnet_w48** |    384x288 | 63.6M   |   32.9 | 0.755 | 0.925 |  0.833 |  0.719 |  0.815 | 0.805 | 0.957 |  0.874 |  0.763 |  0.863 |
+| **pose_hrnet_w48\*** |    384x288 | 63.6M   |   32.9 | 0.770 | 0.927 |  0.845 |  0.734 |  0.831 | 0.820 | 0.960 |  0.886 |  0.778 |  0.877 |
+
+
+
+## Environment
+The code is developed using python 3.6 on Ubuntu 16.04. NVIDIA GPUs are needed. The code is developed and tested using 4 NVIDIA P100 GPU cards. Other platforms or GPU cards are not fully tested.
+
+## Quick start🚀
+### Installation
+1. Install pytorch >= v1.0.0 following [official instruction](https://pytorch.org/).
+   **Note that if you use pytorch's version < v1.0.0, you should following the instruction at <https://github.com/Microsoft/human-pose-estimation.pytorch> to disable cudnn's implementations of BatchNorm layer. We encourage you to use higher pytorch's version(>=v1.0.0)**
+2. Clone this repo, and we'll call the directory that you cloned as ${POSE_ROOT}.
+3. Install dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
+4. Make libs:
+   ```
+   cd ${POSE_ROOT}/lib
+   make
+   ```
+5. Install [COCOAPI](https://github.com/cocodataset/cocoapi):
+   ```
+   # COCOAPI=/path/to/clone/cocoapi
+   git clone https://github.com/cocodataset/cocoapi.git $COCOAPI
+   cd $COCOAPI/PythonAPI
+   # Install into global site-packages
+   make install
+   # Alternatively, if you do not have permissions or prefer
+   # not to install the COCO API into global site-packages
+   python3 setup.py install --user
+   ```
+   Note that instructions like # COCOAPI=/path/to/install/cocoapi indicate that you should pick a path where you'd like to have the software cloned and then set an environment variable (COCOAPI in this case) accordingly.
+4. Init output(training model output directory) and log(tensorboard log directory) directory:
+
+   ```
+   mkdir output 
+   mkdir log
+   ```
+
+   Your directory tree should look like this:
+
+   ```
+   ${POSE_ROOT}
+   ├── data
+   ├── experiments
+   ├── lib
+   ├── log
+   ├── models
+   ├── output
+   ├── tools 
+   ├── README.md
+   └── requirements.txt
+   ```
+
+6. Download pretrained models from our model zoo([GoogleDrive](https://drive.google.com/drive/folders/1hOTihvbyIxsm5ygDpbUuJ7O_tzv4oXjC?usp=sharing) or [OneDrive](https://1drv.ms/f/s!AhIXJn_J-blW231MH2krnmLq5kkQ))
+   ```
+   ${POSE_ROOT}
+    `-- models
+        `-- pytorch
+            |-- imagenet
+            |   |-- hrnet_w32-36af842e.pth
+            |   |-- hrnet_w48-8ef0771d.pth
+            |   |-- resnet50-19c8e357.pth
+            |   |-- resnet101-5d3b4d8f.pth
+            |   `-- resnet152-b121ed2d.pth
+            |-- pose_coco
+            |   |-- pose_hrnet_w32_256x192.pth
+            |   |-- pose_hrnet_w32_384x288.pth
+            |   |-- pose_hrnet_w48_256x192.pth
+            |   |-- pose_hrnet_w48_384x288.pth
+            |   |-- pose_resnet_101_256x192.pth
+            |   |-- pose_resnet_101_384x288.pth
+            |   |-- pose_resnet_152_256x192.pth
+            |   |-- pose_resnet_152_384x288.pth
+            |   |-- pose_resnet_50_256x192.pth
+            |   `-- pose_resnet_50_384x288.pth
+            `-- pose_mpii
+                |-- pose_hrnet_w32_256x256.pth
+                |-- pose_hrnet_w48_256x256.pth
+                |-- pose_resnet_101_256x256.pth
+                |-- pose_resnet_152_256x256.pth
+                `-- pose_resnet_50_256x256.pth
+
+   ```
+   
+### Data preparation
+**For MPII data**, please download from [MPII Human Pose Dataset](http://human-pose.mpi-inf.mpg.de/). The original annotation files are in matlab format. We have converted them into json format, you also need to download them from [OneDrive](https://1drv.ms/f/s!AhIXJn_J-blW00SqrairNetmeVu4) or [GoogleDrive](https://drive.google.com/drive/folders/1En_VqmStnsXMdldXA6qpqEyDQulnmS3a?usp=sharing).
+Extract them under {POSE_ROOT}/data, and make them look like this:
+```
+${POSE_ROOT}
+|-- data
+`-- |-- mpii
+    `-- |-- annot
+        |   |-- gt_valid.mat
+        |   |-- test.json
+        |   |-- train.json
+        |   |-- trainval.json
+        |   `-- valid.json
+        `-- images
+            |-- 000001163.jpg
+            |-- 000003072.jpg
+```
+
+**For COCO data**, please download from [COCO download](http://cocodataset.org/#download), 2017 Train/Val is needed for COCO keypoints training and validation. We also provide person detection result of COCO val2017 and test-dev2017 to reproduce our multi-person pose estimation results. Please download from [OneDrive](https://1drv.ms/f/s!AhIXJn_J-blWzzDXoz5BeFl8sWM-) or [GoogleDrive](https://drive.google.com/drive/folders/1fRUDNUDxe9fjqcRZ2bnF_TKMlO0nB_dk?usp=sharing).
+Download and extract them under {POSE_ROOT}/data, and make them look like this:
+```
+${POSE_ROOT}
+|-- data
+`-- |-- coco
+    `-- |-- annotations
+        |   |-- person_keypoints_train2017.json
+        |   `-- person_keypoints_val2017.json
+        |-- person_detection_results
+        |   |-- COCO_val2017_detections_AP_H_56_person.json
+        |   |-- COCO_test-dev2017_detections_AP_H_609_person.json
+        `-- images
+            |-- train2017
+            |   |-- 000000000009.jpg
+            |   |-- 000000000025.jpg
+            |   |-- 000000000030.jpg
+            |   |-- ... 
+            `-- val2017
+                |-- 000000000139.jpg
+                |-- 000000000285.jpg
+                |-- 000000000632.jpg
+                |-- ... 
+```
+
+### Training and Testing
+
+#### Testing on MPII dataset using model zoo's models([GoogleDrive](https://drive.google.com/drive/folders/1hOTihvbyIxsm5ygDpbUuJ7O_tzv4oXjC?usp=sharing) or [OneDrive](https://1drv.ms/f/s!AhIXJn_J-blW231MH2krnmLq5kkQ))
+ 
+
+```
+python tools/test.py \
+    --cfg experiments/mpii/hrnet/w32_256x256_adam_lr1e-3.yaml \
+    TEST.MODEL_FILE models/pytorch/pose_mpii/pose_hrnet_w32_256x256.pth
+```
+
+#### Training on MPII dataset
+
+```
+python tools/train.py \
+    --cfg experiments/mpii/hrnet/w32_256x256_adam_lr1e-3.yaml
+```
+
+#### Testing on COCO val2017 dataset using model zoo's models([GoogleDrive](https://drive.google.com/drive/folders/1hOTihvbyIxsm5ygDpbUuJ7O_tzv4oXjC?usp=sharing) or [OneDrive](https://1drv.ms/f/s!AhIXJn_J-blW231MH2krnmLq5kkQ))
+ 
+
+```
+python tools/test.py \
+    --cfg experiments/coco/hrnet/w32_256x192_adam_lr1e-3.yaml \
+    TEST.MODEL_FILE models/pytorch/pose_coco/pose_hrnet_w32_256x192.pth \
+    TEST.USE_GT_BBOX False
+```
+
+#### Training on COCO train2017 dataset
+
+```
+python tools/train.py \
+    --cfg experiments/coco/hrnet/w32_256x192_adam_lr1e-3.yaml \
+```
+
+
+### Other applications
+Many other dense prediction tasks, such as segmentation, face alignment and object detection, etc. have been benefited by HRNet. More information can be found at [Deep High-Resolution Representation Learning](https://jingdongwang2017.github.io/Projects/HRNet/).
+
+## Citation🤗
+
+If you find our work useful for your research, please consider citing:
+
+```
+BibTeX Entry Goes Here (will update in the future)
+```
